@@ -246,7 +246,7 @@ fn rows(m: &Metrics, r: &Readings, card: bool, room: &Room) -> Vec<Row> {
 impl Scene {
     pub fn new(cfg: &Config, r: &Readings, room: &Room, dpi_scale: f32) -> Self {
         let m = cfg.metrics();
-        let card = cfg.view != View::Minimal && cfg.place != Place::Center;
+        let card = cfg.place != Place::Center;
         Self { rows: rows(m, r, card, room), card, graph: m.graph, px: cfg.font_px as f32 * dpi_scale, opacity: cfg.opacity }
     }
 
@@ -477,7 +477,8 @@ mod tests {
             (p.canvas.w as i32, p.canvas.h as i32, p.graph)
         };
         let near = |a: (i32, i32, Option<Rect>), w: i32, h: i32| assert!((a.0 - w).abs() <= 3 && (a.1 - h).abs() <= 1, "{a:?} vs {w}x{h}");
-        near(size(&cfg), 286, 27);
+        // the minimal view follows the layout choice too: at the side it is a card
+        near(size(&cfg), 130, 78);
         cfg.view = View::Detailed;
         near(size(&cfg), 177, 78);
         cfg.view = View::Graph;

@@ -272,8 +272,8 @@ mod tests {
     }
     #[test]
     fn the_box_flows_from_the_line_into_the_card() {
-        // at the right edge of the screen: both end at the same place
-        let (line, card) = (scene(View::Minimal, Place::Right, 141), scene(View::Detailed, Place::Right, 141));
+        // at the right edge of the screen: both end at the same place; the middle place is the line
+        let (line, card) = (scene(View::Minimal, Place::Center, 141), scene(View::Detailed, Place::Right, 141));
         let (a, b) = (line.shape(), card.shape());
         let (wide, narrow) = (a.text.w, b.text.w);
         assert!(wide > narrow && a.text.h < b.text.h);
@@ -319,7 +319,7 @@ mod tests {
     }
     #[test]
     fn a_box_that_is_sent_elsewhere_goes_on_from_where_it_is() {
-        let (line, card) = (scene(View::Minimal, Place::Right, 141), scene(View::Detailed, Place::Right, 141));
+        let (line, card) = (scene(View::Minimal, Place::Center, 141), scene(View::Detailed, Place::Right, 141));
         let (wide, narrow) = (line.shape().text.w, card.shape().text.w);
         for part in [0.3, 0.5, 0.8] {
             // on the way into the card, and back into the line from there
@@ -351,7 +351,7 @@ mod tests {
     }
     #[test]
     fn a_wider_line_keeps_its_text_solid() {
-        let (short, long) = (scene(View::Minimal, Place::Left, 99), scene(View::Minimal, Place::Left, 1000));
+        let (short, long) = (scene(View::Minimal, Place::Center, 99), scene(View::Minimal, Place::Center, 1000));
         let (a, b) = (short.shape(), long.shape());
         assert!(b.text.w > a.text.w && a.text.h == b.text.h);
         let m = Morph::new(a, 18, b, 18, 0.0);

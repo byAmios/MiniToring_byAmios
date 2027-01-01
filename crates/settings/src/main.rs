@@ -1177,7 +1177,8 @@ mod tests {
     }
     #[test]
     fn a_line_wider_than_the_screen_is_told() {
-        let mut cfg = Config { font_px: 20, ..Config::default() };
+        // the wide line is the middle layout; at the side the card is narrow anyway
+        let mut cfg = Config { font_px: 20, place: Place::Center, ..Config::default() };
         for g in Window::with(cfg.clone(), PathBuf::new(), Tab::Overlay).groups().iter().flatten() {
             for r in &g.rows {
                 *(r.field)(&mut cfg.views.minimal) = true;

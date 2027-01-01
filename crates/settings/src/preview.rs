@@ -156,9 +156,13 @@ mod tests {
 
     #[test]
     fn the_same_picture_as_in_a_game() {
-        let mut cfg = Config::default();
+        // the minimal view follows the layout choice too: in the middle a line, at the side a card
+        let mut cfg = Config { place: minitoring_core::config::Place::Center, ..Config::default() };
         let (_, line) = picture(&cfg, 1.0);
         assert!((line.width() as i32 - 287).abs() <= 3 && line.height() == 27, "{:?}", line.resolution());
+        cfg.place = minitoring_core::config::Place::Left;
+        let (_, card_small) = picture(&cfg, 1.0);
+        assert!((card_small.width() as i32 - 130).abs() <= 3 && (card_small.height() as i32 - 78).abs() <= 1, "{:?}", card_small.resolution());
         cfg.view = View::Graph;
         let (scene, card) = picture(&cfg, 1.0);
         assert!((card.width() as i32 - 177).abs() <= 3 && (card.height() as i32 - 117).abs() <= 1, "{:?}", card.resolution());
