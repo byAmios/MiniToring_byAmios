@@ -1,5 +1,5 @@
 //! The overlay window: a picture on top of everything that clicks go through.
-use minitoring_core::{canvas::Canvas, config::Place};
+use minitoring_core::canvas::Canvas;
 use windows::core::{w, Result, PCWSTR};
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Gdi::*;
@@ -78,14 +78,14 @@ pub fn inside_window(h: HWND) -> Option<Area> {
     }
 }
 impl Area {
-    pub fn origin(&self, place: Place, w: i32, top: u32) -> POINT {
-        let (mx, my) = ((18.0 * self.scale) as i32, (top as f32 * self.scale) as i32);
-        let x = match place {
-            Place::Left => self.rect.left + mx,
-            Place::Center => (self.rect.left + self.rect.right - w) / 2,
-            Place::Right => self.rect.right - mx - w,
-        };
-        POINT { x, y: self.rect.top + my }
+    /// Where the overlay goes. `x` and `y` are 0 to 100 percent of the space the overlay can use, so 0 keeps
+    /// it at the left or top edge and 100 at the right or bottom one.
+    pub fn origin(&self, w: i32, h: i32, x: u32, y: u32) -> POINT {
+        let aw = (self.rect.right - self.rect.left).max(w) as f32;
+        let ah = (self.rect.bottom - self.rect.top).max(h) as f32;
+        let fx = (aw - w as f32).max(0.0) * (x as f32 / 100.0);
+        let fy = (ah - h as f32).max(0.0) * (y as f32 / 100.0);
+        POINT { x: self.rect.left + fx as i32, y: self.rect.top + fy as i32 }
     }
 }
 

@@ -101,7 +101,8 @@ words! {
     left: "Left", "Слева";
     center: "Center", "По центру";
     right: "Right", "Справа";
-    offset_top: "Top offset", "Отступ сверху";
+    offset_x: "Horizontally", "По горизонтали";
+    offset_y: "Vertically", "По вертикали";
     center_note: "In the center the card becomes one line.", "По центру карточка становится строкой.";
     too_wide: "The line is {} px wide, the screen is {} px. Untick some readings or make the font smaller.",
         "Строка шириной {} px, а экран {} px. Убери часть показаний или уменьши шрифт.";

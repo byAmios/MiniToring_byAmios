@@ -8,7 +8,7 @@
 Маленький оверлей, который живёт в трее и ничего не загружает в игру.
 
 > [!NOTE]
-> Это форк [Perchusha/minitoring](https://github.com/Perchusha/minitoring) (MIT). Изменение: расстояние от верхнего края окна игры настраивается ползунком в настройках (страница «Внешний вид», «Отступ сверху», 0–100 px, по умолчанию 2 px) вместо фиксированного значения.
+> Это форк [Perchusha/minitoring](https://github.com/Perchusha/minitoring) (MIT). Изменение: оверлей можно разместить где угодно на экране. Два ползунка в настройках (страница «Внешний вид», «По горизонтали» и «По вертикали», по 0–100%) задают его положение по площади окна игры: 0% — у левого или верхнего края, 100% — у правого или нижнего.
 
 [![Версия](https://img.shields.io/github/v/release/Perchusha/minitoring?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=8FF0D4&labelColor=14151A)](https://github.com/Perchusha/minitoring/releases/latest)
 [![Тесты](https://img.shields.io/github/actions/workflow/status/Perchusha/minitoring/ci.yml?branch=main&label=%D1%82%D0%B5%D1%81%D1%82%D1%8B&color=8FF0D4&labelColor=14151A)](https://github.com/Perchusha/minitoring/actions/workflows/ci.yml)

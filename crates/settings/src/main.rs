@@ -35,18 +35,16 @@ const ISSUES: &str = "https://github.com/Perchusha/minitoring/issues";
 enum Key {
     Toggle,
     NextView,
-    NextPlace,
 }
 impl Key {
-    const ALL: [Key; 3] = [Key::Toggle, Key::NextView, Key::NextPlace];
+    const ALL: [Key; 2] = [Key::Toggle, Key::NextView];
     fn title(self, w: &Words) -> &'static str {
-        [w.key_toggle, w.key_view, w.key_place][self as usize]
+        [w.key_toggle, w.key_view][self as usize]
     }
     fn of(self, h: &mut Hotkeys) -> &mut Hotkey {
         match self {
             Key::Toggle => &mut h.toggle,
             Key::NextView => &mut h.next_view,
-            Key::NextPlace => &mut h.next_place,
         }
     }
 }
@@ -383,15 +381,10 @@ impl Window {
         }
     }
 
-    /// The overlay itself, on a made-up screen. A click on a third of it moves the overlay there.
+    /// The overlay itself, on a made-up screen, where the settings put it.
     fn preview_strip(&mut self, ui: &mut Ui, height: f32) -> bool {
-        match self.preview.show(ui, &self.cfg, self.w, height) {
-            Some(place) if place != self.cfg.place => {
-                self.cfg.place = place;
-                true
-            }
-            _ => false,
-        }
+        self.preview.show(ui, &self.cfg, self.w, height);
+        false
     }
     fn view_choice(&mut self, ui: &mut Ui) {
         let w = self.w;
@@ -402,28 +395,14 @@ impl Window {
             self.save();
         }
     }
-    fn place_choice(&mut self, ui: &mut Ui) {
-        let w = self.w;
-        let key = self.cfg.hotkeys.next_place;
-        title_with(ui, w.position, |ui| key.is_set().then(|| key_hint(ui, &key_text(key), w.key_place)));
-        if let Some(p) = choice(ui, &Place::ALL, self.cfg.place, |p| w.place(p)) {
-            self.cfg.place = p;
-            self.save();
-        }
-    }
-    /// What the person can't know without a game: in the center everything is one line, and a line can
-    /// be wider than the screen. Laid out for the width at hand.
+    /// What the person can't know without a game: a line can be wider than the screen. Laid out for the width at hand.
     fn place_note(&self, ui: &Ui) -> Option<Arc<Galley>> {
         let w = self.w;
         let (wide, screen) = (self.preview.width_px(), system::screen_width());
-        let (text, colour) = if screen > 0 && wide > screen {
-            (fill(w.too_wide, &[&wide, &screen]), WARN)
-        } else if self.cfg.place == Place::Center && self.cfg.view != View::Minimal {
-            (w.center_note.to_string(), MUTED)
-        } else {
+        if !(screen > 0 && wide > screen) {
             return None;
-        };
-        Some(ui.painter().layout(text, font(13.0), colour, ui.available_width()))
+        }
+        Some(ui.painter().layout(fill(w.too_wide, &[&wide, &screen]), font(13.0), WARN, ui.available_width()))
     }
     /// The strip with the note about the place under it. The two are `height` tall together, with a note
     /// and without one: the strip makes room for it. So nothing under them moves when the note comes or
@@ -629,8 +608,9 @@ impl Window {
         ui.add_space(2.0);
         let mut changed = self.readings(ui);
         ui.add_space(12.0);
-        self.place_choice(ui);
-        changed |= slider(ui, &mut self.cfg.offset_top, 0..=100, 1, 2, self.w.offset_top, " px");
+        title(ui, self.w.position);
+        changed |= slider(ui, &mut self.cfg.offset_x, 0..=100, 1, 0, self.w.offset_x, " %");
+        changed |= slider(ui, &mut self.cfg.offset_y, 0..=100, 1, 0, self.w.offset_y, " %");
         ui.add_space(12.0);
         changed |= self.size_and_background(ui);
         changed
@@ -799,8 +779,6 @@ impl Window {
         let moved = self.preview_and_note(ui, 108.0);
         ui.add_space(10.0);
         self.view_choice(ui);
-        ui.add_space(10.0);
-        self.place_choice(ui);
         ui.add_space(12.0);
         title(ui, w.hotkey);
         self.key_row(ui, Key::Toggle);
@@ -1078,12 +1056,10 @@ mod tests {
         };
         for language in [Language::En, Language::Ru] {
             for view in View::ALL {
-                for place in Place::ALL {
-                    let cfg = Config { language, view, place, ..Config::default() };
-                    let (look, first) = (page("fit", cfg.clone(), false), page("fit-first", cfg, true));
-                    assert!(look.w.spare >= 0.0, "{language:?} {view:?} {place:?}: {} px too long", -look.w.spare);
-                    assert!(first.w.spare >= 0.0, "{language:?} {view:?} {place:?}, first start: {} px too long", -first.w.spare);
-                }
+                let cfg = Config { language, view, ..Config::default() };
+                let (look, first) = (page("fit", cfg.clone(), false), page("fit-first", cfg, true));
+                assert!(look.w.spare >= 0.0, "{language:?} {view:?}: {} px too long", -look.w.spare);
+                assert!(first.w.spare >= 0.0, "{language:?} {view:?}, first start: {} px too long", -first.w.spare);
             }
             // every reading in the largest font is a line wider than the screen
             let mut cfg = Config { language, view: View::Graph, place: Place::Center, font_px: 24, ..Config::default() };
@@ -1179,19 +1155,13 @@ mod tests {
         assert_eq!(Config::load(&p.w.path).opacity, p.w.cfg.opacity);
     }
     #[test]
-    fn preview_shows_and_moves_the_overlay() {
-        let mut p = Page::new("preview", Config::default());
-        let label = p.place_of("Preview · sample numbers");
-        assert!(label.right() > WIDTH / 2.0, "in the corner the overlay is not in");
-        p.click_at(pos2(WIDTH - 60.0, label.top() - 40.0));
-        assert_eq!(p.w.cfg.place, Place::Right);
+    fn preview_shows_the_overlay_where_it_is_put() {
+        // at the left edge the note about the preview goes to the right corner
+        let mut p = Page::new("preview-left", Config::default());
+        assert!(p.place_of("Preview · sample numbers").right() > WIDTH / 2.0);
+        // moved to the right, the note goes to the left corner
+        let mut p = Page::new("preview-right", Config { offset_x: 90, ..Config::default() });
         assert!(p.place_of("Preview · sample numbers").left() < WIDTH / 2.0);
-        p.click_at(pos2(WIDTH / 2.0, label.top() - 40.0));
-        assert_eq!((p.w.cfg.place, Config::load(&p.w.path).place), (Place::Center, Place::Center));
-        assert!(!p.has(EN.center_note), "the minimal view is a line anyway");
-        p.click("Detailed");
-        assert!(p.has(EN.center_note));
-        assert!(p.w.preview.width_px() > 400, "one line now: {}", p.w.preview.width_px());
     }
     #[test]
     fn a_line_wider_than_the_screen_is_told() {

@@ -3,7 +3,7 @@ use crate::widgets::*;
 use eframe::egui::*;
 use minitoring_core::{
     canvas::over,
-    config::{Config, Metrics, Place},
+    config::{Config, Metrics},
     graph::Graph,
     overlay::{Picture, Readings, Room, Scene, Unit, MINT as GRAPH},
     words::{fill, Words},
@@ -93,9 +93,9 @@ impl Preview {
         self.picture.as_ref().map_or(0, |t| t.resolution()[0] as u32)
     }
 
-    /// Draws the strip. Returns the place the person clicked: a third of the strip stands for each.
-    pub fn show(&mut self, ui: &mut Ui, cfg: &Config, w: &Words, height: f32) -> Option<Place> {
-        let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::CLICK);
+    /// Draws the strip where the settings put it, on a made-up screen.
+    pub fn show(&mut self, ui: &mut Ui, cfg: &Config, w: &Words, height: f32) {
+        let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
         let ppp = ui.ctx().pixels_per_point();
         let size = [(rect.width() * ppp).round() as usize, (rect.height() * ppp).round() as usize];
         if self.backdrop.as_ref().is_none_or(|t| t.resolution() != size) && size[0] * size[1] > 0 {
@@ -123,7 +123,7 @@ impl Preview {
             ui.painter().galley(chip.min + vec2(8.0, 2.0), g, Color32::WHITE);
         };
         // the words go to the corner the overlay is not in
-        let corner = if cfg.place == Place::Left { Align2::RIGHT_BOTTOM } else { Align2::LEFT_BOTTOM };
+        let corner = if cfg.offset_x < 50 { Align2::RIGHT_BOTTOM } else { Align2::LEFT_BOTTOM };
         match &self.picture {
             _ if *cfg.metrics() == Metrics::NOTHING => {
                 ui.painter().text(rect.center(), Align2::CENTER_CENTER, w.preview_empty, font(13.0), Color32::from_white_alpha(220));
@@ -134,23 +134,18 @@ impl Preview {
                 // one that doesn't fit is shown smaller, and the strip says so
                 let k = (room.x / full.x).min(room.y / full.y).min(1.0);
                 let shown = full * k;
-                let x = match cfg.place {
-                    Place::Left => rect.left() + EDGE_GAP,
-                    Place::Center => rect.center().x - shown.x / 2.0,
-                    Place::Right => rect.right() - EDGE_GAP - shown.x,
-                };
+                let free_x = (rect.width() - EDGE_GAP * 2.0 - shown.x).max(0.0);
+                let free_y = (rect.height() - EDGE_GAP * 2.0 - shown.y).max(0.0);
                 // on whole pixels, so that the text stays as sharp as in a game
-                let off = (cfg.offset_top as f32).min((rect.height() - shown.y - EDGE_GAP * 2.0).max(0.0));
-                let min = pos2((x * ppp).round() / ppp, ((rect.top() + EDGE_GAP + off) * ppp).round() / ppp);
+                let x = rect.left() + EDGE_GAP + free_x * (cfg.offset_x as f32 / 100.0);
+                let y = rect.top() + EDGE_GAP + free_y * (cfg.offset_y as f32 / 100.0);
+                let min = pos2((x * ppp).round() / ppp, (y * ppp).round() / ppp);
                 let tint = if cfg.visible { Color32::WHITE } else { Color32::from_white_alpha(90) };
                 ui.painter().image(t.id(), Rect::from_min_size(min, shown), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), tint);
                 note(if k < 1.0 { fill(w.preview_scaled, &[&((k * 100.0).round() as u32)]) } else { w.preview.to_string() }, corner);
             }
             None => {}
         }
-        let clicked = r.clicked().then(|| r.interact_pointer_pos()).flatten();
-        r.on_hover_cursor(CursorIcon::PointingHand).on_hover_text(w.preview_move);
-        clicked.map(|p| Place::ALL[(((p.x - rect.left()) / rect.width() * 3.0) as usize).min(2)])
     }
 }
 

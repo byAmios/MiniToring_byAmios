@@ -174,7 +174,7 @@ impl Monitor {
         }
         let p = scene.draw();
         let size = (p.canvas.w as i32, p.canvas.h as i32);
-        let at = area.origin(cfg.place, size.0, cfg.offset_top);
+        let at = area.origin(size.0, size.1, cfg.offset_x, cfg.offset_y);
         let home = Some((area.rect, cfg.place));
         // the last picture can be seen changing only where it is: in sight, and hanging in the same place
         let in_place = self.there > 0.0 && home == self.home;
@@ -268,7 +268,7 @@ impl Monitor {
     }
     /// Moves the overlay to where it belongs now, without drawing it again.
     pub fn follow(&mut self, cfg: &Config, area: &Area) {
-        let at = area.origin(cfg.place, self.size.0, cfg.offset_top);
+        let at = area.origin(self.size.0, self.size.1, cfg.offset_x, cfg.offset_y);
         (self.home, self.scale) = (Some((area.rect, cfg.place)), area.scale);
         if at == self.overlay.at {
             return;
@@ -338,7 +338,7 @@ mod tests {
         use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
         overlay_win::register_class();
         let area = Area { rect: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, scale: 1.0 };
-        let mut cfg = Config { view: View::Graph, place: Place::Right, ..Config::default() };
+        let mut cfg = Config { view: View::Graph, offset_x: 100, ..Config::default() };
         let mut r = Readings { fps: Some(141), ..Default::default() };
         let mut device = None;
         let mut m = Monitor::new(0, HWND::default(), "", Frames::default()).unwrap();
@@ -355,15 +355,14 @@ mod tests {
         let (text, graph) = places(&m);
         let inside = (graph.0 - text.0, graph.1 - text.1);
         assert!(text.0 > 1000 && inside.0 > 0 && inside.1 > 0, "{text:?} {graph:?}");
-        for (place, fps) in [(Place::Left, 138), (Place::Right, 138), (Place::Left, 138), (Place::Center, 152), (Place::Right, 147)] {
+        // moving it around the screen: the overlay and its graph go together, the picture stays the same
+        for (ox, oy) in [(20u32, 10), (60, 40), (5, 70), (90, 25)] {
             let before = places(&m).0;
-            (cfg.place, r.fps) = (place, Some(fps));
+            (cfg.offset_x, cfg.offset_y) = (ox, oy);
             m.update(&cfg, &r, &area, &mut device);
             let (text, graph) = places(&m);
-            assert_ne!(text, before, "{place:?}: the overlay has not moved");
-            if place != Place::Center {
-                assert_eq!((graph.0 - text.0, graph.1 - text.1), inside, "{place:?}: the graph is not where the overlay is");
-            }
+            assert_ne!(text, before, "offset ({ox},{oy}): the overlay has not moved");
+            assert_eq!((graph.0 - text.0, graph.1 - text.1), inside, "offset ({ox},{oy}): the graph is not where the overlay is");
         }
     }
     #[test]
