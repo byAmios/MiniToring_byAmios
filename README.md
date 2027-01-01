@@ -7,6 +7,9 @@
 **FPS and hardware monitoring for games.**<br>
 A tiny overlay that lives in the tray and loads nothing into your game.
 
+> [!NOTE]
+> This is a fork of [Perchusha/minitoring](https://github.com/Perchusha/minitoring) (MIT). The only change: the overlay sits 2 px from the top edge of the game window instead of 16 px (`crates/app/src/overlay_win.rs`).
+
 [![Release](https://img.shields.io/github/v/release/Perchusha/minitoring?label=release&color=8FF0D4&labelColor=14151A)](https://github.com/Perchusha/minitoring/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/Perchusha/minitoring/ci.yml?branch=main&label=tests&color=8FF0D4&labelColor=14151A)](https://github.com/Perchusha/minitoring/actions/workflows/ci.yml)
 [![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20and%2011-7BA0F8?labelColor=14151A)](#download)
