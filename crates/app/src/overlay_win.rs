@@ -78,8 +78,8 @@ pub fn inside_window(h: HWND) -> Option<Area> {
     }
 }
 impl Area {
-    pub fn origin(&self, place: Place, w: i32) -> POINT {
-        let (mx, my) = ((18.0 * self.scale) as i32, (2.0 * self.scale) as i32);
+    pub fn origin(&self, place: Place, w: i32, top: u32) -> POINT {
+        let (mx, my) = ((18.0 * self.scale) as i32, (top as f32 * self.scale) as i32);
         let x = match place {
             Place::Left => self.rect.left + mx,
             Place::Center => (self.rect.left + self.rect.right - w) / 2,

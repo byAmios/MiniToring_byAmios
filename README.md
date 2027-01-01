@@ -8,7 +8,7 @@
 A tiny overlay that lives in the tray and loads nothing into your game.
 
 > [!NOTE]
-> This is a fork of [Perchusha/minitoring](https://github.com/Perchusha/minitoring) (MIT). The only change: the overlay sits 2 px from the top edge of the game window instead of 16 px (`crates/app/src/overlay_win.rs`).
+> This is a fork of [Perchusha/minitoring](https://github.com/Perchusha/minitoring) (MIT). Changes: the distance from the top edge of the game window is set by a slider in the settings (Look page, "Top offset", 0–100 px, default 2 px) instead of a fixed value.
 
 [![Release](https://img.shields.io/github/v/release/Perchusha/minitoring?label=release&color=8FF0D4&labelColor=14151A)](https://github.com/Perchusha/minitoring/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/Perchusha/minitoring/ci.yml?branch=main&label=tests&color=8FF0D4&labelColor=14151A)](https://github.com/Perchusha/minitoring/actions/workflows/ci.yml)

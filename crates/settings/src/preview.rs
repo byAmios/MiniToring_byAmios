@@ -140,7 +140,8 @@ impl Preview {
                     Place::Right => rect.right() - EDGE_GAP - shown.x,
                 };
                 // on whole pixels, so that the text stays as sharp as in a game
-                let min = pos2((x * ppp).round() / ppp, ((rect.top() + EDGE_GAP) * ppp).round() / ppp);
+                let off = (cfg.offset_top as f32).min((rect.height() - shown.y - EDGE_GAP * 2.0).max(0.0));
+                let min = pos2((x * ppp).round() / ppp, ((rect.top() + EDGE_GAP + off) * ppp).round() / ppp);
                 let tint = if cfg.visible { Color32::WHITE } else { Color32::from_white_alpha(90) };
                 ui.painter().image(t.id(), Rect::from_min_size(min, shown), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), tint);
                 note(if k < 1.0 { fill(w.preview_scaled, &[&((k * 100.0).round() as u32)]) } else { w.preview.to_string() }, corner);

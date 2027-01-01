@@ -116,6 +116,8 @@ pub struct Config {
     pub visible: bool,
     pub view: View,
     pub place: Place,
+    /// Distance from the top edge of the game window, in px at 100% display scaling.
+    pub offset_top: u32,
     /// Text height in pixels at 100% display scaling.
     pub font_px: u32,
     /// Background density, 0 to 100.
@@ -141,6 +143,7 @@ impl Default for Config {
             visible: true,
             view: View::Minimal,
             place: Place::Left,
+            offset_top: 2,
             font_px: 13,
             opacity: 80,
             refresh_ms: 1000,
@@ -176,6 +179,7 @@ impl Config {
     fn sane(mut self) -> Self {
         self.font_px = self.font_px.clamp(9, 40);
         self.opacity = self.opacity.min(100);
+        self.offset_top = self.offset_top.min(100);
         if !Self::REFRESH.contains(&self.refresh_ms) {
             self.refresh_ms = Self::default().refresh_ms;
         }

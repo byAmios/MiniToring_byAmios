@@ -630,6 +630,7 @@ impl Window {
         let mut changed = self.readings(ui);
         ui.add_space(12.0);
         self.place_choice(ui);
+        changed |= slider(ui, &mut self.cfg.offset_top, 0..=100, 1, 2, self.w.offset_top, " px");
         ui.add_space(12.0);
         changed |= self.size_and_background(ui);
         changed
@@ -956,7 +957,7 @@ impl eframe::App for Window {
 
 const WIDTH: f32 = 520.0;
 /// The look page fits into this without scrolling.
-const HEIGHT: f32 = 980.0;
+const HEIGHT: f32 = 1024.0;
 /// The first start fits into this, in the language with the longer texts too.
 const WELCOME_HEIGHT: f32 = 626.0;
 /// The title bar and the line at the bottom.

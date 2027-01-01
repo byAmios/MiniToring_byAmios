@@ -174,7 +174,7 @@ impl Monitor {
         }
         let p = scene.draw();
         let size = (p.canvas.w as i32, p.canvas.h as i32);
-        let at = area.origin(cfg.place, size.0);
+        let at = area.origin(cfg.place, size.0, cfg.offset_top);
         let home = Some((area.rect, cfg.place));
         // the last picture can be seen changing only where it is: in sight, and hanging in the same place
         let in_place = self.there > 0.0 && home == self.home;
@@ -268,7 +268,7 @@ impl Monitor {
     }
     /// Moves the overlay to where it belongs now, without drawing it again.
     pub fn follow(&mut self, cfg: &Config, area: &Area) {
-        let at = area.origin(cfg.place, self.size.0);
+        let at = area.origin(cfg.place, self.size.0, cfg.offset_top);
         (self.home, self.scale) = (Some((area.rect, cfg.place)), area.scale);
         if at == self.overlay.at {
             return;
