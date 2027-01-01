@@ -8,7 +8,7 @@
 A tiny overlay that lives in the tray and loads nothing into your game.
 
 > [!NOTE]
-> This is a fork of [Perchusha/minitoring](https://github.com/Perchusha/minitoring) (MIT). Changes: the overlay can be placed anywhere on the screen. Two sliders in the settings (Look page, "Horizontally" and "Vertically", 0–100% each) set its position across the game window: 0% is at the left or top edge, 100% at the right or bottom edge.
+> This is a fork of [Perchusha/minitoring](https://github.com/Perchusha/minitoring) (MIT). Changes: the overlay can be placed anywhere on the screen. Two sliders in the settings (Look page, "Horizontally" and "Vertically") set its position across the game window, to one decimal place (0–100%, steps of 0.1%): 0% is at the left or top edge, 100% at the right or bottom edge. The readings can be shown as a column or as a single line (Look page, "Layout").
 
 [![Release](https://img.shields.io/github/v/release/Perchusha/minitoring?label=release&color=8FF0D4&labelColor=14151A)](https://github.com/Perchusha/minitoring/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/Perchusha/minitoring/ci.yml?branch=main&label=tests&color=8FF0D4&labelColor=14151A)](https://github.com/Perchusha/minitoring/actions/workflows/ci.yml)

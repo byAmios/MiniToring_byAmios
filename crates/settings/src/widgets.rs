@@ -337,6 +337,53 @@ pub fn slider(ui: &mut Ui, value: &mut u32, range: std::ops::RangeInclusive<u32>
     })
 }
 
+/// A slider for fractional values, drawn with one decimal place, so it moves in steps of 0.1.
+pub fn slider_f(ui: &mut Ui, value: &mut f32, range: std::ops::RangeInclusive<f32>, step: f32, default: f32, name: &str, unit: &str) -> bool {
+    row(ui, 36.0, name, |ui| {
+        let (min, max) = (*range.start(), *range.end());
+        let old = *value;
+        let (text, _) = ui.allocate_exact_size(vec2(44.0, 20.0), Sense::hover());
+        let (rect, mut r) = ui.allocate_exact_size(vec2(200.0, 24.0), Sense::click_and_drag());
+        // the knob stays inside the widget at both ends
+        let rail = Rect::from_center_size(rect.center(), vec2(rect.width() - 18.0, 6.0));
+        let x_of = |v: f32| lerp(rail.x_range(), (v.clamp(min, max) - min) / (max - min));
+        let snap = |v: f32| (min + ((v - min) / step).round() * step).clamp(min, max);
+        let tenth = |v: f32| (v * 10.0).round() / 10.0;
+        if r.double_clicked() {
+            *value = default;
+        } else if let Some(p) = r.interact_pointer_pos().filter(|_| r.is_pointer_button_down_on()) {
+            *value = tenth(snap(min + ((p.x - rail.left()) / rail.width()).clamp(0.0, 1.0) * (max - min)));
+        }
+        if r.clicked() || r.drag_started() {
+            r.request_focus();
+        }
+        if r.has_focus() {
+            // the arrows move the knob, not the focus
+            ui.memory_mut(|m| m.set_focus_lock_filter(r.id, EventFilter { horizontal_arrows: true, ..Default::default() }));
+            let (less, more) = ui.input(|i| (i.num_presses(Key::ArrowLeft), i.num_presses(Key::ArrowRight)));
+            *value = tenth(snap(*value + (more as f32 - less as f32) * step));
+        }
+        ui.painter().rect_filled(rail, CornerRadius::same(3), CHOSEN);
+        ui.painter().rect_filled(Rect::from_min_max(rail.min, pos2(x_of(*value), rail.bottom())), CornerRadius::same(3), MINT);
+        ui.painter().vline(x_of(default), rail.top() - 4.0..=rail.bottom() + 4.0, Stroke::new(2.0, MUTED));
+        let knob = pos2(x_of(*value), rail.center().y);
+        // a ring in the colour of the panel sets the knob off from the rail
+        ui.painter().circle_filled(knob, 9.0, PANEL);
+        ui.painter().circle_filled(knob, 6.0, Color32::WHITE);
+        if r.has_focus() {
+            ui.painter().circle_stroke(knob, 10.5, Stroke::new(1.5, Color32::WHITE));
+        }
+        ui.painter().text(text.right_center(), Align2::RIGHT_CENTER, format!("{:.1}{unit}", *value), font(14.0), TEXT);
+        if (*value * 10.0).round() as i64 != (old * 10.0).round() as i64 {
+            r.mark_changed();
+        }
+        r.widget_info(|| WidgetInfo::slider(true, *value as f64, name));
+        let changed = r.changed();
+        r.on_hover_cursor(CursorIcon::PointingHand);
+        changed
+    })
+}
+
 /// The name of a part of a list, with how many lines it has.
 pub fn section(ui: &mut Ui, name: &str, count: usize) {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::hover());

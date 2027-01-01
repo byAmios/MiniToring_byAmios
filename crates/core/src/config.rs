@@ -5,6 +5,19 @@ use crate::words::Language;
 use serde::{Deserialize, Serialize};
 use std::{fs, io, path::Path};
 
+/// A position in percent, read to one decimal place. Files from before the decimals may hold it as a
+/// whole number, and TOML keeps those two apart, so both are read here.
+fn offset_percent<'de, D>(deserializer: D) -> Result<f32, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    match toml::Value::deserialize(deserializer)? {
+        toml::Value::Integer(i) => Ok(i as f32),
+        toml::Value::Float(f) => Ok(f as f32),
+        other => Err(serde::de::Error::custom(format!("a position is a number, not {other:?}"))),
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum View {
@@ -117,9 +130,11 @@ pub struct Config {
     pub view: View,
     pub place: Place,
     /// Horizontal position across the game window, 0 to 100 percent: 0 is at the left edge, 100 at the right.
-    pub offset_x: u32,
+    #[serde(deserialize_with = "offset_percent")]
+    pub offset_x: f32,
     /// Vertical position across the game window, 0 to 100 percent: 0 is at the top edge, 100 at the bottom.
-    pub offset_y: u32,
+    #[serde(deserialize_with = "offset_percent")]
+    pub offset_y: f32,
     /// Text height in pixels at 100% display scaling.
     pub font_px: u32,
     /// Background density, 0 to 100.
@@ -145,8 +160,8 @@ impl Default for Config {
             visible: true,
             view: View::Minimal,
             place: Place::Left,
-            offset_x: 0,
-            offset_y: 0,
+            offset_x: 0.0,
+            offset_y: 0.0,
             font_px: 13,
             opacity: 80,
             refresh_ms: 1000,
@@ -182,8 +197,8 @@ impl Config {
     fn sane(mut self) -> Self {
         self.font_px = self.font_px.clamp(9, 40);
         self.opacity = self.opacity.min(100);
-        self.offset_x = self.offset_x.min(100);
-        self.offset_y = self.offset_y.min(100);
+        self.offset_x = self.offset_x.clamp(0.0, 100.0);
+        self.offset_y = self.offset_y.clamp(0.0, 100.0);
         if !Self::REFRESH.contains(&self.refresh_ms) {
             self.refresh_ms = Self::default().refresh_ms;
         }
@@ -239,6 +254,20 @@ mod tests {
         c.save(&p).unwrap();
         assert_eq!(Config::load(&p), c);
         fs::remove_dir_all(p.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn offsets_read_as_whole_numbers_too() {
+        let d = dir("offsets");
+        fs::create_dir_all(&d).unwrap();
+        let p = d.join("config.toml");
+        // a file written before the positions got their decimal place
+        fs::write(&p, "offset_x = 50\noffset_y = 0\n").unwrap();
+        let c = Config::load(&p);
+        assert_eq!((c.offset_x, c.offset_y), (50.0, 0.0));
+        fs::write(&p, "offset_x = 33.3\noffset_y = 0.1\n").unwrap();
+        let c = Config::load(&p);
+        assert_eq!((c.offset_x, c.offset_y), (33.3, 0.1));
+        fs::remove_dir_all(&d).unwrap();
     }
     #[test]
     fn only_in_games_unless_chosen_otherwise() {

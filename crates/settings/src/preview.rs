@@ -123,7 +123,7 @@ impl Preview {
             ui.painter().galley(chip.min + vec2(8.0, 2.0), g, Color32::WHITE);
         };
         // the words go to the corner the overlay is not in
-        let corner = if cfg.offset_x < 50 { Align2::RIGHT_BOTTOM } else { Align2::LEFT_BOTTOM };
+        let corner = if cfg.offset_x < 50.0 { Align2::RIGHT_BOTTOM } else { Align2::LEFT_BOTTOM };
         match &self.picture {
             _ if *cfg.metrics() == Metrics::NOTHING => {
                 ui.painter().text(rect.center(), Align2::CENTER_CENTER, w.preview_empty, font(13.0), Color32::from_white_alpha(220));

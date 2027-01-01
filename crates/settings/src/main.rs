@@ -395,6 +395,17 @@ impl Window {
             self.save();
         }
     }
+    /// The shape of the overlay: a column of readings, or one line.
+    fn layout_choice(&mut self, ui: &mut Ui) {
+        let w = self.w;
+        title(ui, w.layout);
+        let forms = [Place::Left, Place::Center];
+        let current = if self.cfg.place == Place::Center { Place::Center } else { Place::Left };
+        if let Some(p) = choice(ui, &forms, current, |p| if p == Place::Center { w.layout_line } else { w.layout_card }) {
+            self.cfg.place = p;
+            self.save();
+        }
+    }
     /// What the person can't know without a game: a line can be wider than the screen. Laid out for the width at hand.
     fn place_note(&self, ui: &Ui) -> Option<Arc<Galley>> {
         let w = self.w;
@@ -605,12 +616,13 @@ impl Window {
     }
     fn look_page(&mut self, ui: &mut Ui) -> bool {
         self.view_choice(ui);
+        self.layout_choice(ui);
         ui.add_space(2.0);
         let mut changed = self.readings(ui);
         ui.add_space(12.0);
         title(ui, self.w.position);
-        changed |= slider(ui, &mut self.cfg.offset_x, 0..=100, 1, 0, self.w.offset_x, " %");
-        changed |= slider(ui, &mut self.cfg.offset_y, 0..=100, 1, 0, self.w.offset_y, " %");
+        changed |= slider_f(ui, &mut self.cfg.offset_x, 0.0..=100.0, 0.1, 0.0, self.w.offset_x, " %");
+        changed |= slider_f(ui, &mut self.cfg.offset_y, 0.0..=100.0, 0.1, 0.0, self.w.offset_y, " %");
         ui.add_space(12.0);
         changed |= self.size_and_background(ui);
         changed
@@ -935,7 +947,7 @@ impl eframe::App for Window {
 
 const WIDTH: f32 = 520.0;
 /// The look page fits into this without scrolling.
-const HEIGHT: f32 = 1024.0;
+const HEIGHT: f32 = 1088.0;
 /// The first start fits into this, in the language with the longer texts too.
 const WELCOME_HEIGHT: f32 = 626.0;
 /// The title bar and the line at the bottom.
@@ -994,7 +1006,7 @@ mod tests {
             let ctx = Context::default();
             set_fonts(&ctx);
             // tall enough for every page to be seen whole
-            let mut p = Self { ctx, w: Window::with(cfg, dir.join("config.toml"), Tab::Overlay), dir, asked: Vec::new(), height: 1000.0 };
+            let mut p = Self { ctx, w: Window::with(cfg, dir.join("config.toml"), Tab::Overlay), dir, asked: Vec::new(), height: 1200.0 };
             p.w.welcome = false;
             p.frame(vec![]);
             p.frame(vec![]);
@@ -1160,7 +1172,7 @@ mod tests {
         let mut p = Page::new("preview-left", Config::default());
         assert!(p.place_of("Preview · sample numbers").right() > WIDTH / 2.0);
         // moved to the right, the note goes to the left corner
-        let mut p = Page::new("preview-right", Config { offset_x: 90, ..Config::default() });
+        let mut p = Page::new("preview-right", Config { offset_x: 90.0, ..Config::default() });
         assert!(p.place_of("Preview · sample numbers").left() < WIDTH / 2.0);
     }
     #[test]

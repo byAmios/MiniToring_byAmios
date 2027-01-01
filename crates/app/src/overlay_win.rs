@@ -80,11 +80,11 @@ pub fn inside_window(h: HWND) -> Option<Area> {
 impl Area {
     /// Where the overlay goes. `x` and `y` are 0 to 100 percent of the space the overlay can use, so 0 keeps
     /// it at the left or top edge and 100 at the right or bottom one.
-    pub fn origin(&self, w: i32, h: i32, x: u32, y: u32) -> POINT {
+    pub fn origin(&self, w: i32, h: i32, x: f32, y: f32) -> POINT {
         let aw = (self.rect.right - self.rect.left).max(w) as f32;
         let ah = (self.rect.bottom - self.rect.top).max(h) as f32;
-        let fx = (aw - w as f32).max(0.0) * (x as f32 / 100.0);
-        let fy = (ah - h as f32).max(0.0) * (y as f32 / 100.0);
+        let fx = (aw - w as f32).max(0.0) * (x / 100.0);
+        let fy = (ah - h as f32).max(0.0) * (y / 100.0);
         POINT { x: self.rect.left + fx as i32, y: self.rect.top + fy as i32 }
     }
 }

@@ -338,7 +338,7 @@ mod tests {
         use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
         overlay_win::register_class();
         let area = Area { rect: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, scale: 1.0 };
-        let mut cfg = Config { view: View::Graph, offset_x: 100, ..Config::default() };
+        let mut cfg = Config { view: View::Graph, offset_x: 100.0, ..Config::default() };
         let mut r = Readings { fps: Some(141), ..Default::default() };
         let mut device = None;
         let mut m = Monitor::new(0, HWND::default(), "", Frames::default()).unwrap();
@@ -356,7 +356,7 @@ mod tests {
         let inside = (graph.0 - text.0, graph.1 - text.1);
         assert!(text.0 > 1000 && inside.0 > 0 && inside.1 > 0, "{text:?} {graph:?}");
         // moving it around the screen: the overlay and its graph go together, the picture stays the same
-        for (ox, oy) in [(20u32, 10), (60, 40), (5, 70), (90, 25)] {
+        for (ox, oy) in [(20.0f32, 10.0), (60.0, 40.0), (5.0, 70.0), (90.0, 25.0)] {
             let before = places(&m).0;
             (cfg.offset_x, cfg.offset_y) = (ox, oy);
             m.update(&cfg, &r, &area, &mut device);
